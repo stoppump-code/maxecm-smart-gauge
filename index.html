@@ -1,0 +1,181 @@
+<!-- test -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaxECM Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Kanit:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#070b11;--edge:#1e8fc4;--cyan:#5ce1ff;--ink:#f4f7fa;--mute:#8a96a3;--card:linear-gradient(180deg,#134a62f0,#0f3346e6 55%,#0a131cf2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Kanit,system-ui,sans-serif;
+ background:radial-gradient(ellipse at 50% 30%,#144a6655,transparent 60%),
+ repeating-linear-gradient(0deg,#3ab8e60e 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,#3ab8e60e 0 1px,transparent 1px 44px),
+ linear-gradient(#0e1c2a,var(--bg));background-attachment:fixed;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.num{font-family:Audiowide,Kanit,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-bottom:1px solid #1e8fc455;background:#0a1520cc;position:sticky;top:0;z-index:2;backdrop-filter:blur(6px)}
+header h1{margin:0;font-size:22px;font-weight:700;text-shadow:0 0 12px #22c7f5}
+.pill{border:1px solid #2a3a4a;border-radius:22px;padding:4px 14px;font-size:14px;color:#c8d2dc;background:#101c2899}
+.pill.on{border-color:#22c7f5;color:var(--cyan);box-shadow:0 0 10px #22c7f555}
+.pill.bad{border-color:#ff4d5e;color:#ff8a94}
+header .sp{flex:1}
+button{font:600 16px Kanit,sans-serif;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid #22c7f5;background:#22c7f526;color:var(--cyan);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button.ghost{border-color:#2a3a4a;background:#101c2899;color:#c8d2dc}
+</style>
+<header>
+ <h1>MaxECM Live</h1>
+ <span id="st" class="pill">ยังไม่ได้เข้าสู่ระบบ</span>
+ <span id="src" class="pill" hidden></span>
+ <span class="sp"></span>
+ <button id="out" class="ghost" hidden>ออกจากระบบ</button>
+</header>
+
+<style>
+#login{max-width:420px;margin:12vh auto 0;padding:28px;background:var(--card);border:1.3px solid var(--edge);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+#login h2{margin:0 0 6px;font-size:28px}
+#login p{margin:0 0 18px;color:var(--mute)}
+#login label{display:block;font-size:14px;color:#c8d2dc;margin:12px 0 4px}
+#login input{width:100%;font:16px Kanit,sans-serif;padding:12px;border-radius:10px;border:1px solid #2a3a4a;background:#08121b;color:var(--ink)}
+#login button{width:100%;margin-top:18px}
+#err{color:#ff8a94;min-height:1.5em;margin-top:10px;font-size:14px}
+</style>
+<form id="login">
+ <h2>ดูเกจสด</h2>
+ <p>เข้าสู่ระบบด้วยบัญชี MaxECM เดียวกับที่ใช้กด "ส่งสด" ในแอป</p>
+ <label for="em">อีเมล</label><input id="em" type="email" autocomplete="username" required>
+ <label for="pw">รหัสผ่าน</label><input id="pw" type="password" autocomplete="current-password" required>
+ <button type="submit">เข้าสู่ระบบ</button>
+ <div id="err" role="alert"></div>
+</form>
+
+<style>
+#dash[hidden]{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.card{position:relative;background:var(--card);padding:14px 16px 16px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+ box-shadow:inset 0 0 0 1.3px var(--edge)}
+.card::before{content:"";position:absolute;left:0;top:0;width:34px;height:3px;background:var(--cyan)}
+.tag{display:inline-block;padding:1px 12px 1px 10px;font:700 13px Kanit,sans-serif;letter-spacing:.08em;color:#0b1520;transform:skewX(-16deg);box-shadow:0 0 8px currentColor}
+.tag span{display:inline-block;transform:skewX(16deg)}
+.val{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;margin-top:6px}
+.val b{font:400 clamp(34px,6vw,58px)/1.05 Audiowide,sans-serif;font-weight:400;text-shadow:0 0 10px #ffffff40;overflow-wrap:anywhere}
+.val i{font-style:normal;font-weight:700;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;margin-top:10px}
+.seg s{height:5px;border-radius:3px;background:currentColor;opacity:.16}
+.seg s.on{opacity:1;box-shadow:0 0 6px currentColor}
+.rpm .val b{font-size:clamp(56px,12vw,120px);color:var(--cyan);text-shadow:0 0 18px #22c7f5aa}
+.rpm .seg{grid-template-columns:repeat(26,minmax(0,1fr))}
+.rpm .seg s{height:14px;border-radius:2px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}}
+.age{margin-top:16px;color:var(--mute);font-size:14px}
+</style>
+<main id="dash" class="wrap" hidden>
+ <div class="hero">
+  <div class="card rpm" id="c-rpm"></div>
+  <div class="card" id="c-speed"></div>
+ </div>
+ <div class="grid" id="tiles"></div>
+ <div class="age" id="age"></div>
+</main>
+
+<script>
+{
+const KEY = "AIzaSyARlpBeu2i6qEw2jULSB5TDIIhyN7fbHnQ";
+const DB = "https://maxecm-default-rtdb.asia-southeast1.firebasedatabase.app";
+// key, label, unit, colour, min, max, decimals
+const F = {
+ rpm:["RPM","rpm","#5ce1ff",0,12000,0], speed:["SPEED","km/h","#f4f7fa",0,160,0],
+ afr:["AFR","เดา","#2ed47a",9,18,1], tps:["TPS","%","#3ddc97",0,100,0],
+ ect_c:["ECT","°C","#ff8a3d",0,120,0], iat_c:["IAT","°C","#ffc247",0,120,0],
+ batt_v:["BATT","V","#5ee6b0",8,16,1], inj_ms:["INJ","ms","#7aa2ff",0,12,2],
+ ign_deg:["IGN","°","#b78cff",-10,60,1], map_kpa:["MAP","kPa","#ff6fd8",0,110,0],
+ o2_v:["O2","V","#ffd24a",0,1.05,2], tps_v:["TPS V","V","#9db4ff",0,5,2]};
+const GRID = ["afr","tps","ect_c","iat_c","batt_v","inj_ms","ign_deg","map_kpa","o2_v","tps_v"];
+const $ = id => document.getElementById(id);
+let sess = null, timer = null, last = 0, fails = 0;
+
+const card = k => {const [n,u,c]=F[k]; return `<span class="tag" style="background:${c};color:#0b1520"><span>${n}</span></span>
+ <div class="val"><b class="num" id="v-${k}" style="color:${k==='rpm'?'':''}">—</b><i>${u}</i></div>
+ <div class="seg" id="s-${k}" style="color:${c}">${'<s></s>'.repeat(k==='rpm'?26:14)}</div>`};
+$('c-rpm').innerHTML = card('rpm'); $('c-speed').innerHTML = card('speed');
+$('tiles').innerHTML = GRID.map(k=>`<div class="card">${card(k)}</div>`).join('');
+// colour the RPM segments cyan / yellow / red
+[...$('s-rpm').children].forEach((s,i)=>{s.style.color = i<19?'#22c7f5':i<22?'#ffc83d':'#ff4d5e'});
+
+const afrColor = a => a<13?'#3b82f6':a<=14.2?'#2ed47a':a<=15.5?'#ffc83d':'#ff4d5e';
+
+function show(d){
+ for (const k in F){
+  const el=$('v-'+k); if(!el) continue;
+  const v=d[k]; const [,,c,lo,hi,dec]=F[k];
+  el.textContent = (typeof v==='number' && isFinite(v)) ? v.toFixed(dec) : '—';
+  if(k==='afr') el.style.color = typeof v==='number'?afrColor(v):'';
+  const segs=$('s-'+k).children, r=typeof v==='number'?Math.max(0,Math.min(1,(v-lo)/(hi-lo))):0, n=Math.round(r*segs.length);
+  [...segs].forEach((s,i)=>s.classList.toggle('on',i<n));
+ }
+ last = typeof d.updatedAt==='number'?d.updatedAt:0;
+ $('src').hidden=false; $('src').textContent = (d.demo?'Demo · ':'')+'ความเร็วจาก '+(d.speedSource||'—');
+}
+
+function tick(){
+ const age = last? (Date.now()-last)/1000 : Infinity;
+ const st=$('st');
+ if(age<5){st.textContent='สด · ล่าสุด '+age.toFixed(0)+' วิ';st.className='pill on'}
+ else if(isFinite(age)){st.textContent='ไม่มีข้อมูลใหม่ '+fmt(age);st.className='pill bad'}
+ else {st.textContent='ยังไม่เคยได้รับข้อมูล';st.className='pill bad'}
+ $('age').textContent = last? 'แอปส่งค่าชุดนี้เมื่อ '+new Date(last).toLocaleString('th-TH'):'';
+}
+const fmt = s => s<90?Math.round(s)+' วินาที':s<5400?Math.round(s/60)+' นาที':Math.round(s/3600)+' ชั่วโมง';
+
+async function post(url, body, form){
+ const r = await fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body});
+ const j = await r.json(); if(!r.ok) throw new Error(j.error?.message||('HTTP '+r.status)); return j;
+}
+async function token(){
+ if (Date.now() < sess.exp) return sess.id;
+ const j = await post('https://securetoken.googleapis.com/v1/token?key='+KEY,'grant_type=refresh_token&refresh_token='+encodeURIComponent(sess.rt),true);
+ sess.id=j.id_token; sess.rt=j.refresh_token; sess.exp=Date.now()+(j.expires_in-60)*1000; save(); return sess.id;
+}
+async function poll(){
+ try{
+  const r = await fetch(`${DB}/live/${sess.uid}.json?auth=${await token()}`);
+  if(r.status===401||r.status===403){logout('สิทธิ์หมดอายุ เข้าสู่ระบบใหม่');return}
+  const d = await r.json(); if(d) show(d); fails=0;
+ }catch(e){ if(++fails>3){$('st').textContent='เชื่อมต่อไม่ได้ · กำลังลองใหม่';$('st').className='pill bad'} }
+ tick();
+}
+function start(){
+ $('login').hidden=true; $('dash').hidden=false; $('out').hidden=false;
+ poll(); clearInterval(timer); timer=setInterval(poll,1000);
+}
+function save(){try{sessionStorage.setItem('mx',JSON.stringify(sess))}catch(e){}}
+function logout(msg){
+ clearInterval(timer); sess=null; try{sessionStorage.removeItem('mx')}catch(e){}
+ $('dash').hidden=true; $('login').hidden=false; $('out').hidden=true; $('src').hidden=true;
+ $('st').textContent='ยังไม่ได้เข้าสู่ระบบ'; $('st').className='pill'; $('err').textContent=msg||'';
+}
+$('login').addEventListener('submit', async e=>{
+ e.preventDefault(); $('err').textContent='กำลังเข้าสู่ระบบ…';
+ const email=$('em').value.trim(), pw=$('pw').value; $('pw').value='';
+ try{
+  const j = await post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY, JSON.stringify({email,password:pw,returnSecureToken:true}));
+  sess={uid:j.localId,id:j.idToken,rt:j.refreshToken,exp:Date.now()+(j.expiresIn-60)*1000}; save();
+  try{localStorage.setItem('mx-email',email)}catch(e){}
+  $('err').textContent=''; start();
+ }catch(err){ $('err').textContent='เข้าสู่ระบบไม่สำเร็จ ('+err.message+')' }
+});
+$('out').addEventListener('click',()=>logout());
+try{ $('em').value=localStorage.getItem('mx-email')||''; const s=JSON.parse(sessionStorage.getItem('mx')||'null'); if(s){sess=s;start()} }catch(e){}
+}
+</script>
+</body>
+</html>
